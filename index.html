@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>空中英語教室 2026 Week 3 (12/21-25) 週考訂正網頁</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --keyword-color: #e74c3c;
+            --collocation-color: #2980b9;
+            --strategy-color: #8e44ad;
+            --vocab-color: #d35400;
+            --success-color: #27ae60;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            line-height: 1.65;
+            padding: 15px;
+            margin: 0;
+            font-size: 16px;
+        }
+        h1, h2 {
+            text-align: center;
+            color: var(--primary-color);
+        }
+        h1 {
+            font-size: 1.4em;
+            margin: 5px 0 12px;
+        }
+        h2 {
+            font-size: 1.18em;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 6px;
+            margin-top: 28px;
+        }
+
+        /* 頂部懸浮單字發音集點卡 */
+        .stamp-card {
+            position: sticky;
+            top: 8px;
+            z-index: 100;
+            background: linear-gradient(135deg, #ffffff 0%, #fef9e7 100%);
+            border: 2px solid #f39c12;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.18);
+        }
+        .stamp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            color: #d35400;
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: #eee;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f39c12, #27ae60);
+            transition: width 0.35s ease;
+        }
+        .stamp-hint {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        /* 聽力畫底線可點擊發音單字 */
+        .vocab-word {
+            color: var(--vocab-color);
+            font-weight: 700;
+            border-bottom: 2px dashed var(--vocab-color);
+            cursor: pointer;
+            padding: 0 2px;
+            border-radius: 3px;
+            transition: background-color 0.2s, color 0.2s;
+            display: inline-block;
+        }
+        .vocab-word:hover, .vocab-word:active {
+            background-color: rgba(211, 84, 0, 0.14);
+        }
+        .vocab-word.collected {
+            color: var(--success-color);
+            border-bottom: 2px solid var(--success-color);
+            background-color: rgba(39, 174, 96, 0.12);
+        }
+        .vocab-word.collected::after {
+            content: " ✓";
+            font-size: 0.85em;
+        }
+
+        /* 第1-12題重點單字發音集點區 */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .vocab-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #f39c12;
+            border-radius: 10px;
+            background-color: #fffdf7;
+            color: var(--primary-color);
+            font-size: 0.95em;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+        .vocab-btn:active {
+            transform: scale(0.97);
+        }
+        .vocab-btn small {
+            font-weight: 400;
+            font-size: 0.82em;
+            color: #666;
+            margin-top: 3px;
+        }
+        .vocab-btn .q-tag {
+            font-size: 0.72em;
+            color: #d35400;
+            background: rgba(243, 156, 18, 0.15);
+            padding: 1px 6px;
+            border-radius: 999px;
+            margin-bottom: 4px;
+        }
+        .vocab-btn.collected {
+            border-color: var(--success-color);
+            background-color: #eafaf1;
+            color: #1e8449;
+        }
+        .vocab-btn.collected .q-tag {
+            background: rgba(39, 174, 96, 0.18);
+            color: #1e8449;
+        }
+        .vocab-btn.collected .stamp-mark::after {
+            content: " ⭐已集點";
+            color: #27ae60;
+            font-size: 0.8em;
+        }
+        .stamp-summary-box {
+            background-color: #fef9e7;
+            border: 1px dashed #f39c12;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 0.92em;
+            color: #7d6608;
+        }
+
+        /* 發音提示 Toast */
+        .vocab-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #2c3e50;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.95em;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 200;
+            max-width: 90vw;
+            text-align: center;
+        }
+        .vocab-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        details {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        details[open] {
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        summary {
+            font-size: 1.06em;
+            font-weight: 700;
+            color: var(--primary-color);
+            cursor: pointer;
+            outline: none;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        summary::after {
+            content: "▼";
+            font-size: 0.8em;
+            color: #888;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+        details[open] summary::after {
+            transform: rotate(180deg);
+        }
+        .content {
+            margin-top: 14px;
+            border-top: 1px solid #eee;
+            padding-top: 14px;
+        }
+        iframe {
+            width: 100%;
+            height: 100px;
+            border: none;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            margin-bottom: 12px;
+        }
+        .audio-label {
+            font-size: 0.88em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+        .transcript {
+            background-color: #fafafa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 0.96em;
+            color: #333;
+            border-left: 4px solid #bdc3c7;
+        }
+        .translation {
+            background-color: #f8f9fa;
+            color: #444;
+            font-size: 0.92em;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            border-left: 4px solid #95a5a6;
+        }
+        .analysis {
+            background-color: #eaf2f8;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.95em;
+        }
+        .keyword {
+            color: var(--keyword-color);
+            font-weight: bold;
+            background-color: rgba(231, 76, 60, 0.1);
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+        .collocation {
+            color: var(--collocation-color);
+            font-weight: bold;
+            background-color: rgba(41, 128, 185, 0.1);
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+        .strategy {
+            color: var(--strategy-color);
+            font-weight: bold;
+        }
+        .answer {
+            font-weight: bold;
+            color: var(--success-color);
+            margin-bottom: 10px;
+            font-size: 1.08em;
+        }
+        .blank-item {
+            border-bottom: 1px solid #d0dfe9;
+            padding: 12px 0;
+        }
+        .blank-item:first-child {
+            padding-top: 2px;
+        }
+        .blank-item:last-child {
+            border-bottom: none;
+            padding-bottom: 2px;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 0.84em;
+        }
+        .legend span {
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        /* 閱讀解析鎖定與自動解鎖樣式 */
+        .reading-locked-banner {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .reading-content-locked {
+            display: none;
+        }
+        .reading-unlocked-banner {
+            display: none;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px 16px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📘 空中英語教室 2026 Week 3 (12/21–25)<br>中級週考訂正與學測解析</h1>
+
+    <div class="legend">
+        <span><strong class="keyword">紅色</strong>＝答題關鍵字</span>
+        <span><strong class="collocation">藍色</strong>＝重點搭配詞</span>
+        <span><strong style="color:#d35400; border-bottom:2px dashed #d35400;">橘色底線</strong>＝點擊聽發音集點</span>
+    </div>
+
+    <!-- 單字發音集點卡 -->
+    <div class="stamp-card" id="stamp-card">
+        <div class="stamp-header">
+            <span>🔊 聽力單字發音集點卡</span>
+            <span id="stamp-counter">0 / 23</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="stamp-hint" id="stamp-hint">點擊聽力逐字稿中「虛線底線」單字或第 12 題下方單字卡聽發音，集滿 23 點自動解鎖 Part 2 閱讀解析！</div>
+    </div>
+
+    <h2>Part 1 聽力理解 (Listening Section)</h2>
+
+    <!-- 第 1 題 -->
+    <details>
+        <summary>第 1 題：看圖辨義 (Pictures)</summary>
+        <div class="content">
+            <iframe src="https://drive.google.com/file/d/1RHQOYiksozFipfK0cPmw13vVUbHPU5Dy/preview" allow="autoplay"></iframe>
+            <div class="answer">解答：(C)</div>
+            <div class="transcript">
+                <strong>W:</strong> Today, your <span class="vocab-word" data-vocab-id="v1" data-word="instructor" data-meaning="教師、指導員">instructor</span> wants you to <span class="keyword">complete the problems that you see on the board</span>. Read the <span class="keyword">numbers and symbols</span> carefully before you begin. Check each step using the <span class="vocab-word" data-vocab-id="v2" data-word="technique" data-meaning="技巧、方法">techniques</span> that you've learned in this course. Don't <span class="vocab-word" data-vocab-id="v3" data-word="hasten" data-meaning="匆忙、急忙">hasten</span> through the problems. Just <span class="collocation">take your time</span> and <span class="collocation">make sure</span> your <span class="vocab-word" data-vocab-id="v4" data-word="calculation" data-meaning="計算">calculations</span> are correct. If you aren't sure about an answer, think again before writing it.<br>
+                <strong>Q:</strong> Which picture best describes the passage?
+            </div>
+            <div class="analysis">
+                <strong>深度解析：</strong><br>
+                • <span class="strategy">關鍵字抓取：</span>抓住 <span class="keyword">on the board</span>（在黑板上）、<span class="keyword">numbers and symbols</span>（數字與符號）、<span class="keyword">calculations</span>（計算），即可推論場景為數學課解題，對應圖片 (C)。<br>
+                • <span class="strategy">搭配詞筆記：</span><span class="collocation">take one's time</span>（慢慢來、不急）、<span class="collocation">make sure</span>（確保）、<span class="collocation">hasten through</span>（匆忙做完）。
+            </div>
+        </div>
+    </details>
+
+    <!-- 第 2 題 -->
+    <details>
+        <summary>第 2 題：看圖辨義－多選兩題 (Pictures)</summary>
+        <div class="content">
+            <iframe src="https://drive.google.com/file/d/1Ju-wEwUEvngIl3bM18vjaYvC2WfJ9LP_/preview" allow="autoplay"></iframe>
+            <div class="answer">解答：(A) (D)</div>
+            <div class="transcript">
+                <strong>Q:</strong> What does the picture <span class="vocab-word" data-vocab-id="v5" data-word="indicate" data-meaning="顯示、指出">indicate</span> about the woman?<br>
+                <strong>(A)</strong> <span class="keyword">A salesman is showing her</span> <span class="vocab-word" data-vocab-id="v6" data-word="jewelry" data-meaning="珠寶、首飾">jewelry</span>.<br>
+                <strong>(B)</strong> She is scanning the newspaper.<br>
+                <strong>(C)</strong> A boy is <span class="collocation">drawing her attention</span>.<br>
+                <strong>(D)</strong> <span class="keyword">She is wearing a shoulder bag.</span>
+            </div>
+            <div class="analysis">
+                <strong>深度解析：</strong><br>
+                • <span class="strategy">看圖細節推論：</span>圖片中穿西裝的男店員正端著展示盤向女子展示鑽戒，符合 (A) <span class="keyword">A salesman is showing her jewelry</span>；女子左肩背著一個包包，符合 (D) <span class="keyword">She is wearing a shoulder bag</span>。<br>
+                • <span class="strategy">干擾項排除：</span>畫面中沒有報紙（newspaper），也沒有小男孩吸引她注意（<span class="collocation">draw one's attention</span>）。
+            </div>
+        </div>
+    </details>
+
+    <!-- 第 3 題 -->
+    <details>
+        <summary>第 3 題：最佳回應句 (Best Response)</summary>
+        <div class="content">
+            <iframe src="https://drive.google.com/file/d/187qqfaPK-FtHSkiWyaP2nH_DhvlZMUpB/preview" allow="autoplay"></iframe>
+            <div class="answer">解答：(A)</div>
+            <div class="transcript">
+                <strong>Q:</strong> <span class="keyword">How soon</span> do you think the police will <span class="vocab-word" data-vocab-id="v7" data-word="crack" data-meaning="偵破、破解">crack</span> the <span class="vocab-word" data-vocab-id="v8" data-word="murder" data-meaning="謀殺">murder</span> <span class="collocation">case</span>?<br>
+                <strong>(A)</strong> <span class="keyword">Within one week.</span><br>
+                <strong>(B)</strong> For seven days.<br>
+                <strong>(C)</strong> About six cases.<br>
+                <strong>(D)</strong> With ten officers.
+            </div>
+            <div class="analysis">
+                <strong>深度解析：</strong><br>
+                • <span class="strategy">疑問詞辨析（學測必考）：</span><span class="keyword">How soon</span> 問的是「多久之後／多久以內（未來時間）」，標準回答需搭配 <code>in / within + 一段時間</code>，故選 (A) <span class="keyword">Within one week</span>（一週內）。<br>
+                • <span class="strategy">干擾項排除：</span>(B) <code>For seven days</code> 是回答 <code>How long</code>（持續多久），是極易混淆的陷阱題。<br>
+                • <span class="strategy">搭配詞筆記：</span><span class="collocation">crack a case</span>（破案）。
+            </div>
+        </div>
+    </details>
+
+    <!-- 第 4 題 -->
+    <details>
+        <summary>第 4 題：最佳回應句 (Best Response)</summary>
+        <div class="content">
+            <iframe src="https://drive.google.com/file/d/1_n0wL5WzF6zFpjpcXdmAmF-6XNrO1YmZ/preview" allow="autoplay"></iframe>
+            <div class="answer">解答：(C)</div>
+            <div class="transcript">
+                <strong>Q:</strong> During my hike today, I <span class="keyword">followed a different path</span> <span class="collocation">out of</span> <span class="vocab-word" data-vocab-id="v9" data-word="curiosity" data-meaning="好奇心">curiosity</span>.<br>
+                <strong>(A)</strong> Any water left?<br>
+                <strong>(B)</strong> Was it cloudy?<br>
+                <strong>(C)</strong> <span class="keyword">Found anything fun?</span><br>
+                <strong>(D)</strong> Did you win?
+            </div>
+            <div class="analysis">
+                <strong>深度解析：</strong><br>
+                • <span class="strategy">語氣與情境延伸：</span>對方分享今天健行時「出於好奇走了一條不同的路」（<span class="keyword">followed a different path out of curiosity</span>），最自然的回應就是順著好奇心問對方「有發現什麼有趣的東西嗎？」，對應 (C) <span class="keyword">Found anything fun?</span>。<br>
+                • <span class="strategy">搭配詞筆記：</span><span class="collocation">out of curiosity</span>（出於好奇）。
+            </div>
+        </div>
+    </details>
+
+    <!-- 第 5 題 -->
+    <details>
+        <summary>第 5 題：最佳回應句 (Best Response)</summary>
+        <div class="content">
+            <iframe src="https://drive.google.com/file/d/1HK7nsoEBG8i3XhwX8Xfv7tDwJyNJJcta/preview" allow="autoplay"></iframe>
+            <div class="answer">解答：(D)</div>
+            <div class="transcript">
+                <strong>Q:</strong> I wish I could <span class="vocab-word" data-vocab-id="v10" data-word="bound" data-meaning="跳躍、大步跑">bound</span> <span class="collocation">up hills</span> the way <span class="keyword">my children</span> can!<br>
+                <strong>(A)</strong> Sure, I like the tune.<br>
+                <strong>(B)</strong> No, it's too heavy.<br>
+                <strong>(C)</strong> Well, pretty early!<br>
+                <strong>(D)</strong> <span class="keyword">Yeah, so</span> <span class="vocab-word" data-vocab-id="v11" data-word="energetic" data-meaning="精力充沛的">energetic</span>!
+            </div>
+            <div class="analysis">
+                <strong>深度解析：</strong><br>
+                • <span class="strategy">關鍵單字與語氣呼應：</span>動詞 <span class="keyword">bound</span> 在此意為「跳躍著跑、大步奔跑」，說話者羨慕孩子能輕快地衝上山坡，回應者附和讚嘆孩子們「真的很精力充沛（<span class="keyword">Yeah, so energetic!</span>）」，故選 (D)。<br>
+                • <span class="strategy">文法小提醒：</span><code>I wish I could + V</code> 表「與現在事實相反的願望」。
+            </div>
+        </div>
+    </details>
+
+    <!-- 第 6 題 -->
+    <details>
+        <summary>第 6 題：簡短會話 (Short Conversation)</summary>
+        <div class="content">
+            <iframe src="https://drive.google.com/file/d/1PF_I5C7IoMaZU9q9alFGVxlzEzCaQAUu/preview" allow="autoplay"></iframe>
+            <div class="answer">解答：(C)</div>
+            <div class="transcript">
+                <strong>M:</strong> Did you hear about the <span class="keyword">bank</span> <span class="vocab-word" data-vocab-id="v12" data-word="robbery" data-meaning="搶劫案">robbery</span> this morning?<br>
+                <strong>W:</strong> Yes. The robbers <span class="collocation">took a woman</span> <span class="vocab-word" data-vocab-id="v13" data-word="hostage" data-meaning="人質">hostage</span> and locked her inside the bank.<br>
+                <strong>M:</strong> Sounds terrible. Did the police arrive quickly?<br>
+                <strong>W:</strong> Yes. They arrived soon after the robbery, <span class="collocation">only to find</span> that the robbers had locked the doors from inside.<br>
+                <strong>M:</strong> Wow, that sounds a little tricky. How could the police get in and rescue the hostage?<br>
+                <strong>W:</strong> They had to crack the bank's <span class="vocab-word" data-vocab-id="v14" data-word="security system" data-meaning="保全系統">security system</span> before entering.<br>
+                <strong>Q:</strong> What did the man tell the woman about?<br>
+                <strong>(A)</strong> A surgery. &nbsp; <strong>(B)</strong> An election. &nbsp; <strong>(C)</strong> <span class="keyword">A crime.</span> &nbsp; <strong>(D)</strong> An exhibition.
+            </div>
+            <div class="analysis">
+                <strong>深度解析：</strong><br>
+                • <span class="strategy">上位詞歸納（同義概念替換）：</span>對話開頭即提到「銀行搶案（<span class="keyword">bank robbery</span>）」，接著提到搶匪挾持人質（<span class="collocation">take sb. hostage</span>）與警方破門救援，這整起事件屬於 (C) <span class="keyword">A crime</span>（一樁犯罪事件）。<br>
+                • <span class="strategy">高頻文法搭配：</span><span class="collocation">only to + V</span>（結果竟然…，表出乎意料的結果）。
+            </div>
+        </div>
+    </details>
+
+    <!-- 第 7 題 -->
+    <details>
+        <summary>第 7 題：簡短會話 (Short Conversation)</summary>
+        <div class="content">
+            <iframe src="https://drive.google.com/file/d/18HcBfRsQmLHOn3Sg7OxnZBA18AzLGBIJ/preview" allow="autoplay"></iframe>
+            <div class="answer">解答：(B)</div>
+            <div class="transcript">
+                <strong>W:</strong> Look! This store is <span class="collocation">having a DIY sale</span>.<br>
+                <strong>M:</strong> Oh, you're right. Electric saws and <span class="vocab-word" data-vocab-id="v15" data-word="drill" data-meaning="電鑽、鑽孔機">drills</span> are <span class="keyword">twenty percent off</span> the usual price.<br>
+                <strong>W:</strong> They would <span class="vocab-word" data-vocab-id="v16" data-word="come in handy" data-meaning="派上用場">come in handy</span> the next time we have to repair something ourselves.<br>
+                <strong>M:</strong> We should buy some now because the <span class="keyword">special prices last only this week</span>.<br>
+                <strong>W:</strong> Good idea. Do we have enough time to <span class="collocation">look around</span> the store?<br>
+                <strong>M:</strong> Yes, we do. Let's see what other useful tools they have.<br>
+                <strong>Q:</strong> What can these people do if they shop this week?<br>
+                <strong>(A)</strong> Fill their order. &nbsp; <strong>(B)</strong> <span class="keyword">Save money.</span> &nbsp; <strong>(C)</strong> Hire employees. &nbsp; <strong>(D)</strong> Place a few ads.
+            </div>
+            <div class="analysis">
+                <strong>深度解析：</strong><br>
+                • <span class="strategy">同義字替換與推論：</span>對話提到店家正在特賣（<span class="collocation">having a sale</span>），電鋸和電鑽打八折（<span class="keyword">twenty percent off</span>），且特價只到本週（<span class="keyword">special prices last only this week</span>），因此這週購物就能「省錢」，對應 (B) <span class="keyword">Save money</span>。<br>
+                • <span class="strategy">必背片語：</span><span class="collocation">come in handy</span>（派上用場）、<span class="collocation">20% off</span>（打八折，便宜 20%）。
+            </div>
+        </div>
+    </details>
+
+    <!-- 第 8 題 -->
+    <details>
+        <summary>第 8 題：簡短會話 (Short Conversation)</summary>
+        <div class="content">
+            <iframe src="https://drive.google.com/file/d/1TzpV5REUIO6VVn0DY_bDqmRNXdHEBOKq/preview" allow="autoplay"></iframe>
+            <div class="answer">解答：(D)</div>
+            <div class="transcript">
+                <strong>M:</strong> What are these, Grandma? They look warm and comfortable.<br>
+                <strong>W:</strong> A pair of <span class="vocab-word" data-vocab-id="v17" data-word="mitten" data-meaning="連指手套">mittens</span>. I <span class="vocab-word" data-vocab-id="v18" data-word="knit" data-meaning="編織">knitted</span> them for you.<br>
+                <strong>M:</strong> They should <span class="keyword">keep my hands warm</span>. I really like them.<br>
+                <strong>W:</strong> I thought you could wear them when you <span class="collocation">go skiing</span> this winter.<br>
+                <strong>M:</strong> Great idea! That way, <span class="keyword">my fingers won't freeze</span>. What a nice gift! Thank you!<br>
+                <strong>W:</strong> You're welcome. I'm glad you like them and can use them.<br>
+                <strong>Q:</strong> According to the conversation, what will the gift do for the man?<br>
+                <strong>(A)</strong> Keep his feet dry. &nbsp; <strong>(B)</strong> Help him ski faster. &nbsp; <strong>(C)</strong> Avoid bug bites. &nbsp; <strong>(D)</strong> <span class="keyword">Protect his hands.</span>
+            </div>
+            <div class="analysis">
+                <strong>深度解析：</strong><br>
+                • <span class="strategy">關鍵字與功能推論：</span>奶奶織了連指手套（<span class="keyword">mittens</span>），男生說這能「讓手保暖」（<span class="keyword">keep my hands warm</span>）且「手指不會凍僵」（<span class="keyword">my fingers won't freeze</span>），同義對應 (D) <span class="keyword">Protect his hands</span>（保護他的雙手）。<br>
+                • <span class="strategy">干擾項排除：</span>(B) 雖提到 <code>ski</code>，但手套並不能幫他「滑得更快」，屬於典型字面干擾項。
+            </div>
+        </div>
+    </details>
+
+    <!-- 題組 第 9-12 題 -->
+    <details>
+        <summary>題組 第 9–12 題：長篇聽解 (Long Conversation－球隊吉祥物應徵)</summary>
+        <div class="content">
+            <div class="audio-label">🎧 第 9 題音檔：</div>
+            <iframe src="https://drive.google.com/file/d/1ZcG5Nkpsel3c6zl304K8CdvCvPZWdR-J/preview" allow="autoplay"></iframe>
+            <div class="audio-label">🎧 第 10 題音檔：</div>
+            <iframe src="https://drive.google.com/file/d/1mOnkqOAfUmda-BaTun5aZDaaWocLigFd/preview" allow="autoplay"></iframe>
+            <div class="audio-label">🎧 第 11 題音檔：</div>
+            <iframe src="https://drive.google.com/file/d/1lKpvh5WjQJo1h7Aiwe_7YoJCVgF4BXP8/preview" allow="autoplay"></iframe>
+            <div class="audio-label">🎧 第 12 題音檔：</div>
+            <iframe src="https://drive.google.com/file/d/1bEz6gNcytaLtRH_96xjyOhFe62iDwU3P/preview" allow="autoplay"></iframe>
+
+            <div class="answer">解答：9.(C) ｜ 10.(A) ｜ 11.(C) ｜ 12.(B)</div>
+
+            <div class="transcript">
+                <strong>Tom:</strong> Hi, Kate. How are you doing?<br>
+                <strong>Kate:</strong> Fine, thanks.<br>
+                <strong>Tom:</strong> Are you still performing at the Stage Theater? For such a young actor, you've performed in some <span class="vocab-word" data-vocab-id="v19" data-word="splendid" data-meaning="極佳的、精彩的">splendid</span> plays there.<br>
+                <strong>Kate:</strong> Not anymore, unfortunately. <span class="keyword">The theater has closed down.</span><br>
+                <strong>Tom:</strong> That's sad news. So, what are you doing now?<br>
+                <strong>Kate:</strong> I'm <span class="collocation">applying for a position</span> as a <span class="vocab-word" data-vocab-id="v20" data-word="mascot" data-meaning="吉祥物">mascot</span> for the <span class="keyword">River City Hawks</span>.<br>
+                <strong>Tom:</strong> The professional soccer team?<br>
+                <strong>Kate:</strong> Right. In high school, I was the mascot for our baseball team. So, I gained experience entertaining crowds at games and <span class="vocab-word" data-vocab-id="v21" data-word="pep rally" data-meaning="賽前加油大會">pep rallies</span>.<br>
+                <strong>Tom:</strong> How did you learn to do all that? Did you have an instructor?<br>
+                <strong>Kate:</strong> No, but I learned a lot by watching professional mascots perform at games on TV.<br>
+                <strong>Tom:</strong> What else would the position for the River City Hawks involve?<br>
+                <strong>Kate:</strong> I would represent the team at community events and visit schools and hospitals.<br>
+                <strong>Tom:</strong> In your <span class="keyword">hawk</span> <span class="vocab-word" data-vocab-id="v22" data-word="costume" data-meaning="服裝、戲服">costume</span>?<br>
+                <strong>Kate:</strong> Yes.<br>
+                <strong>Tom:</strong> That's so great. I'm sure students and hospital patients would really appreciate your visits.<br>
+                <strong>Kate:</strong> It would be rewarding, I'm sure. I'd like to chat more, but <span class="keyword">I need to be at the River City Hawks</span> <span class="vocab-word" data-vocab-id="v23" data-word="headquarters" data-meaning="總部">headquarters</span> <span class="keyword">in ten minutes. I have one final interview there</span> with the Director of Game Entertainment. If that goes well, I should have the job.<br>
+                <strong>Tom:</strong> Good luck!<br>
+                <strong>Kate:</strong> Thanks!<br><br>
+                <strong>Q9:</strong> What do we learn about the Stage Theater from this conversation?<br>
+                (A) It has expanded. &nbsp; (B) It's open on Fridays. &nbsp; (C) <span class="keyword">It closed down.</span> &nbsp; (D) It was acquired.<br><br>
+                <strong>Q10:</strong> What is Kate doing these days?<br>
+                (A) <span class="keyword">Looking for a job.</span> &nbsp; (B) Caring for her pet. &nbsp; (C) Forming a team. &nbsp; (D) Planning a trip.<br><br>
+                <strong>Q11:</strong> What does Kate indicate at the end of the conversation?<br>
+                (A) She got a new job. &nbsp; (B) She will win a prize. &nbsp; (C) <span class="keyword">She has things to do.</span> &nbsp; (D) She lost her ring.<br><br>
+                <strong>Q12:</strong> Based on the conversation, what would the River City soccer team's mascot look like? (看圖選 B－老鷹)
+            </div>
+
+            <div class="translation">
+                <strong>【中文翻譯】</strong><br>
+                <strong>Tom：</strong>嗨，Kate，妳最近好嗎？<br>
+                <strong>Kate：</strong>很好，謝謝。<br>
+                <strong>Tom：</strong>妳還在舞台劇院演出嗎？以這麼年輕的演員來說，妳在那裡演過好幾齣很棒的戲。<br>
+                <strong>Kate：</strong>不幸的是，沒有了。那間劇院已經歇業了。<br>
+                <strong>Tom：</strong>真是令人難過的消息。那妳現在在做什麼？<br>
+                <strong>Kate：</strong>我正在應徵「河城老鷹隊」的吉祥物職位。<br>
+                <strong>Tom：</strong>那支職業足球隊嗎？<br>
+                <strong>Kate：</strong>沒錯。高中時我當過棒球隊的吉祥物，所以累積了在球賽和加油大會上娛樂觀眾的經驗。<br>
+                <strong>Tom：</strong>妳是怎麼學的？有指導老師嗎？<br>
+                <strong>Kate：</strong>沒有，不過我透過看電視上職業吉祥物的球賽表演學到很多。<br>
+                <strong>Tom：</strong>河城老鷹隊的這個職位還包含什麼工作？<br>
+                <strong>Kate：</strong>我會代表球隊參加社區活動，並探訪學校和醫院。<br>
+                <strong>Tom：</strong>穿著妳的老鷹裝嗎？<br>
+                <strong>Kate：</strong>是的。<br>
+                <strong>Tom：</strong>太棒了。我相信學生和醫院病患一定會非常喜歡妳的到訪。<br>
+                <strong>Kate：</strong>我確定這會非常有成就感。我很想多聊一下，但我十分鐘後必須到河城老鷹隊總部。我有一場與賽事娛樂總監的最終面試。如果順利的話，我應該就能拿到這份工作了。<br>
+                <strong>Tom：</strong>祝妳好運！<br>
+                <strong>Kate：</strong>謝謝！
+            </div>
+
+            <div class="analysis">
+                <strong>深度解析：</strong><br>
+                <div class="blank-item">
+                    <strong>第 9 題 解答：(C) It closed down.</strong><br>
+                    • <span class="strategy">直接訊息抓取：</span>Kate 開頭直接回答 <span class="keyword">The theater has closed down.</span>（劇院已經倒閉／歇業了），對應 (C)。
+                </div>
+                <div class="blank-item">
+                    <strong>第 10 題 解答：(A) Looking for a job.</strong><br>
+                    • <span class="strategy">同義字替換：</span>Kate 說自己正在應徵球隊吉祥物職位（<span class="collocation">applying for a position</span>），且稍後還要去參加最終面試（<span class="keyword">final interview</span>），等同於 (A) <span class="keyword">Looking for a job</span>（正在找工作）。
+                </div>
+                <div class="blank-item">
+                    <strong>第 11 題 解答：(C) She has things to do.</strong><br>
+                    • <span class="strategy">語氣推論與避開陷阱：</span>結尾 Kate 說 <em>"I'd like to chat more, but I need to be at the headquarters in ten minutes. I have one final interview..."</em>，表示她「還有事要忙（要去面試）」，故選 (C)。注意不能選 (A)，因為她還沒確定錄取（<em>If that goes well, I should have the job</em>）。
+                </div>
+                <div class="blank-item">
+                    <strong>第 12 題 解答：(B)</strong><br>
+                    • <span class="strategy">關鍵字對應圖片：</span>隊名為 <span class="keyword">River City Hawks</span>（老鷹隊），且 Tom 問她 <em>"In your <span class="keyword">hawk</span> costume?"</em>（穿著老鷹裝嗎？），故吉祥物是老鷹，選圖片 (B)。
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <!-- 聽力最後一題後方：第 1-12 題解題重點單字表與發音集點區 -->
+    <details open>
+        <summary>🌟 第 1–12 題聽力解題重點單字＆發音集點卡</summary>
+        <div class="content">
+            <div class="stamp-summary-box">
+                📌 <strong>集點任務說明：</strong>點擊下方任一單字卡即可聆聽標準美式發音並獲得 <strong>1 點</strong>（與上方逐字稿虛線單字同步計算）。目前進度：<strong id="card-stamp-status">0 / 23</strong> 點！
+            </div>
+            <div class="vocab-grid">
+                <button type="button" class="vocab-btn" data-vocab-id="v1" data-word="instructor" data-meaning="教師、指導員"><span class="q-tag">Q1</span><span class="stamp-mark">🔊 instructor</span><small>n. 教師、指導員</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v2" data-word="technique" data-meaning="技巧、方法"><span class="q-tag">Q1</span><span class="stamp-mark">🔊 technique</span><small>n. 技巧、方法</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v3" data-word="hasten" data-meaning="匆忙、急忙"><span class="q-tag">Q1</span><span class="stamp-mark">🔊 hasten</span><small>v. 匆忙、急忙</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v4" data-word="calculation" data-meaning="計算"><span class="q-tag">Q1</span><span class="stamp-mark">🔊 calculation</span><small>n. 計算</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v5" data-word="indicate" data-meaning="顯示、指出"><span class="q-tag">Q2</span><span class="stamp-mark">🔊 indicate</span><small>v. 顯示、指出</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v6" data-word="jewelry" data-meaning="珠寶、首飾"><span class="q-tag">Q2</span><span class="stamp-mark">🔊 jewelry</span><small>n. 珠寶、首飾</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v7" data-word="crack" data-meaning="偵破、破解"><span class="q-tag">Q3</span><span class="stamp-mark">🔊 crack</span><small>v. 偵破、破解</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v8" data-word="murder" data-meaning="謀殺"><span class="q-tag">Q3</span><span class="stamp-mark">🔊 murder</span><small>n. 謀殺</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v9" data-word="curiosity" data-meaning="好奇心"><span class="q-tag">Q4</span><span class="stamp-mark">🔊 curiosity</span><small>n. 好奇心</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v10" data-word="bound" data-meaning="跳躍、大步跑"><span class="q-tag">Q5</span><span class="stamp-mark">🔊 bound</span><small>v. 跳躍、大步跑</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v11" data-word="energetic" data-meaning="精力充沛的"><span class="q-tag">Q5</span><span class="stamp-mark">🔊 energetic</span><small>adj. 精力充沛的</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v12" data-word="robbery" data-meaning="搶劫案"><span class="q-tag">Q6</span><span class="stamp-mark">🔊 robbery</span><small>n. 搶劫案</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v13" data-word="hostage" data-meaning="人質"><span class="q-tag">Q6</span><span class="stamp-mark">🔊 hostage</span><small>n. 人質</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v14" data-word="security system" data-meaning="保全系統"><span class="q-tag">Q6</span><span class="stamp-mark">🔊 security system</span><small>n. 保全系統</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v15" data-word="drill" data-meaning="電鑽、鑽孔機"><span class="q-tag">Q7</span><span class="stamp-mark">🔊 drill</span><small>n. 電鑽</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v16" data-word="come in handy" data-meaning="派上用場"><span class="q-tag">Q7</span><span class="stamp-mark">🔊 come in handy</span><small>phr. 派上用場</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v17" data-word="mitten" data-meaning="連指手套"><span class="q-tag">Q8</span><span class="stamp-mark">🔊 mitten</span><small>n. 連指手套</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v18" data-word="knit" data-meaning="編織"><span class="q-tag">Q8</span><span class="stamp-mark">🔊 knit</span><small>v. 編織</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v19" data-word="splendid" data-meaning="極佳的、精彩的"><span class="q-tag">Q9-12</span><span class="stamp-mark">🔊 splendid</span><small>adj. 極佳的</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v20" data-word="mascot" data-meaning="吉祥物"><span class="q-tag">Q9-12</span><span class="stamp-mark">🔊 mascot</span><small>n. 吉祥物</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v21" data-word="pep rally" data-meaning="賽前加油大會"><span class="q-tag">Q9-12</span><span class="stamp-mark">🔊 pep rally</span><small>n. 加油大會</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v22" data-word="costume" data-meaning="服裝、戲服"><span class="q-tag">Q9-12</span><span class="stamp-mark">🔊 costume</span><small>n. 服裝、戲服</small></button>
+                <button type="button" class="vocab-btn" data-vocab-id="v23" data-word="headquarters" data-meaning="總部"><span class="q-tag">Q9-12</span><span class="stamp-mark">🔊 headquarters</span><small>n. 總部</small></button>
+            </div>
+        </div>
+    </details>
+
+    <h2>Part 2 閱讀解析 (Reading Section)</h2>
+
+    <div class="reading-locked-banner" id="reading-locked-banner">
+        🔒 閱讀解析目前鎖定中！請先完成上方聽力 23 個重點單字發音集點（還差 <span id="remaining-count">23</span> 個）。
+    </div>
+    <div class="reading-unlocked-banner" id="reading-unlocked-banner">
+        🎉 恭喜集滿 23 個聽力單字發音！Part 2 閱讀解析已自動解鎖！
+    </div>
+
+    <div id="reading-section-wrapper" class="reading-content-locked">
+
+        <!-- I. 詞彙題 Q1-5 -->
+        <details>
+            <summary>I. 詞彙題 Vocabulary (第 1–5 題)</summary>
+            <div class="content">
+                <div class="analysis">
+                    <div class="blank-item">
+                        <strong>1. 解答：(A) rehearsal</strong><br>
+                        題目：It's critical that all of the <span class="keyword">actors</span> <span class="collocation">attend the next</span> <span class="keyword">rehearsal</span> of the <span class="keyword">school play</span>.<br>
+                        <span class="strategy">學測考點與解題策略：</span>抓緊關鍵場景詞 <span class="keyword">actors</span>（演員）與 <span class="keyword">school play</span>（學校戲劇），演員們必須出席的活動就是「排練／彩排」（<span class="keyword">rehearsal</span>）。同時留意句型 <span class="collocation">It is critical that S + (should) + V</span>（…至關重要，後接原形動詞 <code>attend</code>）。<br>
+                        干擾項：(B) marathon 馬拉松 (C) curiosity 好奇心 (D) participle 分詞。
+                    </div>
+                    <div class="blank-item">
+                        <strong>2. 解答：(D) ambitious</strong><br>
+                        題目：My brother Tim is <span class="keyword">ambitious</span> and <span class="keyword">hopes to become a successful business leader</span> one day.<br>
+                        <span class="strategy">學測考點與解題策略：</span>對等連接詞 <code>and</code> 後方補充說明「希望有一天成為成功的商業領袖」，屬於正向且充滿抱負的人格特質，故選 <span class="keyword">ambitious</span>（有野心的、有抱負的）。<br>
+                        干擾項：(A) suspicious 可疑的、起疑的 (B) overwhelming 壓倒性的 (C) temporary 暫時的。
+                    </div>
+                    <div class="blank-item">
+                        <strong>3. 解答：(C) technique</strong><br>
+                        題目：The old <span class="keyword">pottery teacher</span> patiently showed me her <span class="keyword">technique</span> <span class="collocation">for shaping the clay by hand</span>.<br>
+                        <span class="strategy">學測考點與解題策略：</span>由後方介系詞片語 <span class="collocation">for shaping the clay by hand</span>（用手塑形黏土的…）可知空格應填「技巧／技法」（<span class="keyword">technique</span>），<span class="collocation">technique for + V-ing</span> 為高頻搭配。<br>
+                        干擾項：(A) instructor 教師 (B) landmark 地標 (D) frequency 頻率。
+                    </div>
+                    <div class="blank-item">
+                        <strong>4. 解答：(B) bounded</strong><br>
+                        題目：The kids <span class="keyword">bounded</span> <span class="collocation">across the yard</span> to <span class="keyword">greet their grandparents</span>, who had arrived in their car.<br>
+                        <span class="strategy">學測考點與解題策略：</span>空格後接方向介系詞 <span class="collocation">across the yard</span>（穿過院子），需要一個表示「移動方式」的不及物動詞，孩子們興奮地「跳躍奔跑過去」迎接祖父母，故選 <span class="keyword">bounded</span>。<br>
+                        干擾項：(A) flavored 調味 (C) gossiped 說八卦 (D) cracked 破裂／破解。
+                    </div>
+                    <div class="blank-item">
+                        <strong>5. 解答：(B) provoking</strong><br>
+                        題目：The young player's <span class="keyword">provoking</span> words <span class="keyword">offended the other team</span> and <span class="collocation">started a heated argument</span>.<br>
+                        <span class="strategy">學測考點與解題策略：</span>從負面結果線索「冒犯了對手並引發激烈爭吵（<span class="keyword">offended... heated argument</span>）」反推，該球員說的話必具「挑釁的、惹人生氣的」語氣，故選 <span class="keyword">provoking</span>。<br>
+                        干擾項：(A) prosperous 繁榮的 (C) splendid 極佳的 (D) significant 重要的。
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- II. 篇章結構 Q6-9 -->
+        <details>
+            <summary>II. 篇章結構 Discourse Structure (第 6–9 題－貓頭鷹吉祥物失蹤案)</summary>
+            <div class="content">
+                <div class="transcript">
+                    <strong>【文章主旨】</strong>校園精神週前兩天，深受喜愛的貓頭鷹吉祥物服裝 Hoots 突然失蹤。Ivy 與 Dean 循線追查，發現竟是同學 Mason Liu 借去開直播發表競選演說；雖然他被取消加油大會資格，卻反而讓精神週創下破紀錄參與人數。
+                </div>
+                <div class="analysis">
+                    <div class="blank-item">
+                        <strong>6. 解答：(C) Ivy and Dean investigated and found tiny feathers, gold glitter, and an owl claw near the auditorium.</strong><br>
+                        • <span class="strategy">學測解題策略（代名詞先行詞＋語意銜接）：</span><br>
+                        1. 空格後方緊接 <em>"A <span class="keyword">trail of clues</span> led <span class="keyword">them</span> to..."</em>，其中代名詞 <span class="keyword">them</span> 在前句找不到複數人稱先行詞，因此第 6 格必須先介紹主角 <strong>Ivy and Dean</strong>。<br>
+                        2. 選項 (C) 中的「小羽毛、金色亮片與貓頭鷹爪（<span class="keyword">tiny feathers, gold glitter, and an owl claw</span>）」正好就是後句所指的 <span class="keyword">A trail of clues</span>（一連串線索），也與結尾的 <code>covered in glitter</code> 前後呼應。
+                    </div>
+                    <div class="blank-item">
+                        <strong>7. 解答：(E) Following the sound of music to the theater wing, they stepped into the temporary studio.</strong><br>
+                        • <span class="strategy">學測解題策略（因果動作鏈結）：</span><br>
+                        1. 前一句提到他們向戲劇老師打聽，得知「環形燈和喇叭（<span class="keyword">ring light and speaker</span>）不見了」；選項 (E) 順理成章接「循著音樂聲（<span class="keyword">sound of music</span>，呼應 speaker）走到劇院側廳，走進臨時攝影棚（<span class="keyword">temporary studio</span>，呼應 ring light）」。<br>
+                        2. 接著後一句 <em>"They discovered Mason Liu... livestreaming"</em> 完美銜接進入攝影棚後看到的畫面。
+                    </div>
+                    <div class="blank-item">
+                        <strong>8. 解答：(B) Mason explained that he wanted to give Hoots a voice and express his own ideas.</strong><br>
+                        • <span class="strategy">學測解題策略（人物焦點延續）：</span><br>
+                        前一句剛抓到 <span class="keyword">Mason Liu</span> 戴著 Hoots 的頭套直播競選演說，第 8 格立刻由當事人 <span class="keyword">Mason</span> 出面解釋動機（想替 Hoots 發聲並表達自己的想法），與前面網站標題 <em>"Equal time for the unspoken!"</em> 語意完全扣合。
+                    </div>
+                    <div class="blank-item">
+                        <strong>9. 解答：(D) His ambitious campaign attracted many students.</strong><br>
+                        • <span class="strategy">學測解題策略（結果補充說明）：</span><br>
+                        前一句說 <em>"Spirit Week <span class="keyword">hit record attendance</span>"</em>（精神週創下破紀錄的參與人數），第 9 格進一步解釋原因／成效：「他充滿抱負的宣傳活動吸引了許多學生（<span class="keyword">attracted many students</span>）」，順勢帶出結尾 Hoots 比以往更受歡迎。
+                    </div>
+                    <div class="blank-item">
+                        <strong>❌ 干擾項排除：(A) Dean picked up one of the photos and scanned the QR code.</strong><br>
+                        全文從未提及現場有任何「照片（photos）」，故 <code>one of the photos</code> 缺乏先行詞，直接刪除。
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- III. 閱讀理解 Q10-12 -->
+        <details>
+            <summary>III. 閱讀理解 Reading Comprehension (第 10–12 題－Tilly 與知更鳥)</summary>
+            <div class="content">
+                <div class="transcript">
+                    <strong>【文章架構導覽】</strong><br>
+                    • <strong>第 1 段：</strong>聖誕夜前一天，家境貧困的 Tilly 雖知道收不到禮物，但仍對聖誕節感到快樂。<br>
+                    • <strong>第 2–3 段：</strong>放學路上 Tilly 撿起受傷的小知更鳥，無視兩位朋友嘲笑，堅持「愛鄰如己」。<br>
+                    • <strong>第 4 段：</strong>Tilly 帶鳥回家，媽媽催促她餵溫麵包與牛奶，並教導行善是人生最甜美的快樂。<br>
+                    • <strong>第 5–6 段：</strong>富有的鄰居 Mr. King 聽到對話深受感動，聖誕早晨在門口留下木柴、毛毯、披肩、新鞋與食物，並領悟「助人是最棒的禮物」。
+                </div>
+                <div class="analysis">
+                    <div class="blank-item">
+                        <strong>10. 解答：(D) She is looking forward to Christmas.</strong><br>
+                        • <span class="strategy">正確選項出處：</span><strong>第 1 段第 2–3 行</strong> — <em>"<span class="keyword">Still, she was happy</span> because she believed that <span class="keyword">Christmas was not only about receiving gifts</span>."</em><br>
+                        • <span class="strategy">解題策略（轉折語氣＋態度推論）：</span>遇到轉折副詞 <span class="collocation">Still</span>（儘管如此）必出考題！雖然 Tilly 知道自己不會收到禮物，但她依然開心，因為她認為聖誕節的意義不只在於收禮物，代表她正面期待聖誕節，對應 (D)。<br>
+                        • <span class="strategy">其餘 3 個錯誤選項更正：</span><br>
+                        &nbsp;&nbsp;❌ <strong>(A) She has bad memories of Christmas.</strong>（她對聖誕節有不好的回憶）<br>
+                        &nbsp;&nbsp;👉 <strong>更正：</strong>原文未提及糟糕回憶，第 1 段明確寫她很開心（<em>she was happy</em>），應更正為 <strong>She feels happy about Christmas.</strong><br>
+                        &nbsp;&nbsp;❌ <strong>(B) She thinks Christmas is for the rich.</strong>（她認為聖誕節是屬於有錢人的）<br>
+                        &nbsp;&nbsp;👉 <strong>更正：</strong>她相信聖誕節不只是收禮物（<em>not only about receiving gifts</em>），窮人也能感受節日喜悅，應更正為 <strong>She believes Christmas is not only about receiving gifts.</strong><br>
+                        &nbsp;&nbsp;❌ <strong>(C) She does not care about Christmas.</strong>（她不在乎聖誕節）<br>
+                        &nbsp;&nbsp;👉 <strong>更正：</strong>她很珍惜聖誕節的真正精神與善意，應更正為 <strong>She values the true spirit of Christmas.</strong>
+                    </div>
+
+                    <div class="blank-item">
+                        <strong>11. 解答：(B) (F)</strong><br>
+                        • <span class="strategy">正確選項出處定位：</span><br>
+                        &nbsp;&nbsp;✅ <strong>(B) Tilly found an animal on the way home.</strong><br>
+                        &nbsp;&nbsp;→ 出處：<strong>第 2 段第 1 行</strong> — <em>"<span class="keyword">On the way home</span>, Tilly noticed a <span class="keyword">small robin</span> lying on the ground."</em>（robin 知更鳥即 animal 的同義上位詞替換）。<br>
+                        &nbsp;&nbsp;✅ <strong>(F) Tilly's mother gave the bird some food.</strong><br>
+                        &nbsp;&nbsp;→ 出處：<strong>第 4 段第 1–2 行</strong> — <em>"Her mother urged her to <span class="keyword">give it warm bread and milk</span>."</em>（媽媽要她餵知更鳥溫麵包和牛奶，對應給鳥兒食物）。<br>
+                        • <span class="strategy">其餘錯誤選項更正：</span><br>
+                        &nbsp;&nbsp;❌ <strong>(A) Tilly received a lot of Christmas gifts.</strong><br>
+                        &nbsp;&nbsp;👉 <strong>更正：</strong>第 1 段提到 Tilly 原先知道自己收不到禮物（<em>knew she would not get any</em>），而聖誕早晨門口放置的木柴、毛毯與食物是鄰居送給她們貧困一家人的暖心物資（依本卷老師解答判定為非選項目）。<br>
+                        &nbsp;&nbsp;❌ <strong>(C) Kate expects no reward for helping people.</strong>（Kate 助人不求回報）<br>
+                        &nbsp;&nbsp;👉 <strong>更正：</strong>第 2 段第 3–4 行指出 Kate 認為幫助無法回報自己的人不值得（<em>not worthwhile to help folks who could not help them in return</em>），與選項完全相反，應更正為 <strong>Kate thinks it is not worthwhile to help people who cannot help her in return.</strong><br>
+                        &nbsp;&nbsp;❌ <strong>(D) A man broke into Tilly's home and stole things.</strong>（一名男子闖入她家偷東西）<br>
+                        &nbsp;&nbsp;👉 <strong>更正：</strong>第 5–6 段指出窗外的男子（Mr. King）並沒有闖空門行竊，而是留下木柴、毛毯與食物，應更正為 <strong>A man looked through the window and left gifts outside their door.</strong><br>
+                        &nbsp;&nbsp;❌ <strong>(E) Tilly suddenly made a fortune the next morning.</strong>（Tilly 隔天早上突然發了大財）<br>
+                        &nbsp;&nbsp;👉 <strong>更正：</strong>隔天早上她收到的是生活物資而非一大筆錢，應更正為 <strong>Tilly found wood, warm blankets, a shawl, new shoes, and food outside their door.</strong>
+                    </div>
+
+                    <div class="blank-item">
+                        <strong>12. 解答：<span class="keyword">valuable</span></strong><br>
+                        題目：Which word in the article means "<strong>worth a lot or very important</strong>"?<br>
+                        • <span class="strategy">尋找挖空單字線索與解題策略：</span><br>
+                        1. <strong>判斷詞性：</strong>題目定義 <em>"worth a lot or very important"</em> 為<strong>形容詞</strong>片語，因此要回文章搜尋「形容詞」。<br>
+                        2. <strong>鎖定段落與線索：</strong>掃描最後一段談論「金錢、價值與重要性」的句子，在<strong>第 6 段第 2–3 行</strong>找到：<em>"she had something <span class="keyword">valuable</span> <span class="collocation">that money could not buy</span>: a generous heart."</em><br>
+                        3. <strong>語意驗證：</strong>後方緊接「金錢買不到的東西（<code>that money could not buy</code>）」且下一句強調「比財富更重要（<code>more important than wealth</code>）」，精準對應 <em>worth a lot or very important</em>，答案即為 <span class="keyword">valuable</span>。
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- IV. 翻譯題 Q13-14 -->
+        <details>
+            <summary>IV. 中譯英 Translation (第 13–14 題)</summary>
+            <div class="content">
+                <div class="analysis">
+                    <div class="blank-item">
+                        <strong>13. 題目：除非你在會議開始前獲得許可，否則不要進入房間。(... unless... before...)</strong><br>
+                        <div class="answer" style="margin-top:6px;">參考答案：Don't enter the room unless you have permission before the meeting starts.</div>
+                        • <span class="strategy">學測翻譯考點：</span><br>
+                        1. 祈使句與連接詞：否定祈使句 <span class="collocation">Don't enter the room</span>（注意 <code>enter</code> 為及物動詞，後面<strong>不加</strong> <code>into</code>）。<br>
+                        2. <span class="collocation">unless</span> 本身已含否定「除非＝if... not」，子句用肯定句 <code>you have (get) permission</code>，並配合時間副詞子句「以現在式代替未來式」寫 <code>before the meeting starts</code>。
+                    </div>
+                    <div class="blank-item">
+                        <strong>14. 題目：如果你發現自己在大城市裡迷了路，就向一位友善的警察求助。(If..., ask...)</strong><br>
+                        <div class="answer" style="margin-top:6px;">參考答案：If you find yourself lost in a big city, ask a friendly police officer for help.</div>
+                        • <span class="strategy">學測翻譯考點：</span><br>
+                        1. 五大句型（受詞補語）：<span class="collocation">find + O + adj.</span>（發現某人處於…狀態），「發現自己迷路」寫作 <span class="keyword">find yourself lost</span>（<code>lost</code> 為形容詞／過去分詞作補語）。<br>
+                        2. 動詞搭配：「向某人求助」固定用法為 <span class="collocation">ask sb. for help</span>。
+                    </div>
+                </div>
+            </div>
+        </details>
+
+    </div>
+
+    <div class="vocab-toast" id="vocab-toast"></div>
+
+    <script>
+        (function() {
+            const EXAM_STORAGE_KEY = 'studio_classroom_2026_w3_dec21_25';
+            const interactiveNodes = Array.from(document.querySelectorAll('[data-vocab-id]'));
+            const uniqueIds = Array.from(new Set(interactiveNodes.map(el => el.dataset.vocabId)));
+            const totalWords = uniqueIds.length;
+
+            const counterEl = document.getElementById('stamp-counter');
+            const cardStatusEl = document.getElementById('card-stamp-status');
+            const progressFill = document.getElementById('progress-fill');
+            const stampHint = document.getElementById('stamp-hint');
+            const lockedBanner = document.getElementById('reading-locked-banner');
+            const unlockedBanner = document.getElementById('reading-unlocked-banner');
+            const remainingEl = document.getElementById('remaining-count');
+            const readingWrapper = document.getElementById('reading-section-wrapper');
+            const toastEl = document.getElementById('vocab-toast');
+            let toastTimer = null;
+
+            let collectedSet = new Set();
+            try {
+                const saved = JSON.parse(localStorage.getItem(EXAM_STORAGE_KEY) || '[]');
+                if (Array.isArray(saved)) {
+                    saved.forEach(id => {
+                        if (uniqueIds.includes(id)) collectedSet.add(id);
+                    });
+                }
+            } catch (e) {
+                collectedSet = new Set();
+            }
+
+            function speakWord(word) {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(word);
+                    utter.lang = 'en-US';
+                    utter.rate = 0.9;
+                    window.speechSynthesis.speak(utter);
+                }
+            }
+
+            function showToast(text) {
+                toastEl.textContent = text;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('show');
+                }, 2200);
+            }
+
+            function updateUI() {
+                interactiveNodes.forEach(node => {
+                    const id = node.dataset.vocabId;
+                    if (collectedSet.has(id)) {
+                        node.classList.add('collected');
+                    }
+                });
+
+                const collectedCount = collectedSet.size;
+                counterEl.textContent = `${collectedCount} / ${totalWords}`;
+                if (cardStatusEl) {
+                    cardStatusEl.textContent = `${collectedCount} / ${totalWords}`;
+                }
+
+                const percent = totalWords === 0 ? 100 : Math.round((collectedCount / totalWords) * 100);
+                progressFill.style.width = `${percent}%`;
+
+                const remaining = Math.max(0, totalWords - collectedCount);
+                remainingEl.textContent = remaining;
+
+                if (remaining === 0) {
+                    lockedBanner.style.display = 'none';
+                    unlockedBanner.style.display = 'block';
+                    readingWrapper.classList.remove('reading-content-locked');
+                    stampHint.textContent = '✅ 已集滿 23 個聽力單字發音，Part 2 閱讀解析已自動解鎖！';
+                } else {
+                    lockedBanner.style.display = 'block';
+                    unlockedBanner.style.display = 'none';
+                    readingWrapper.classList.add('reading-content-locked');
+                }
+            }
+
+            interactiveNodes.forEach(node => {
+                const id = node.dataset.vocabId;
+                const word = node.dataset.word || node.textContent.trim();
+                const meaning = node.dataset.meaning || '';
+
+                node.addEventListener('click', () => {
+                    speakWord(word);
+                    const isNew = !collectedSet.has(id);
+                    collectedSet.add(id);
+                    try {
+                        localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(Array.from(collectedSet)));
+                    } catch (e) {}
+                    updateUI();
+                    const bonusMsg = isNew ? ' (+1 點！)' : '';
+                    showToast(meaning ? `🔊 ${word}：${meaning}${bonusMsg}` : `🔊 ${word}${bonusMsg}`);
+                });
+            });
+
+            updateUI();
+        })();
+    </script>
+</body>
+</html>
